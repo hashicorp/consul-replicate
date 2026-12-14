@@ -110,13 +110,16 @@ func (r *Runner) Start() {
 	// If once mode is on, wait until we get data back from all the views before proceeding
 	onceCh := make(chan struct{}, 1)
 	if r.once {
-		for i := 0; i < len(*r.config.Prefixes); i++ {
+		for received := 0; received < len(*r.config.Prefixes); {
 			select {
 			case view := <-r.watcher.DataCh():
 				r.Receive(view)
+				received++
 			case err := <-r.watcher.ErrCh():
 				r.ErrCh <- err
 				return
+			case err := <-r.watcher.ServerErrCh():
+				logServerErr(err)
 			}
 		}
 		onceCh <- struct{}{}
@@ -156,6 +159,9 @@ func (r *Runner) Start() {
 		case err := <-r.watcher.ErrCh():
 			log.Printf("[ERR] (runner) watcher reported error: %s", err)
 			r.ErrCh <- err
+		case err := <-r.watcher.ServerErrCh():
+			logServerErr(err)
+			continue
 		case <-r.DoneCh:
 			log.Printf("[INFO] (runner) received finish")
 			return
@@ -175,6 +181,14 @@ func (r *Runner) Start() {
 			return
 		}
 	}
+}
+
+// logServerErr logs an error a view reported on the watcher's ServerErrCh.
+// Views publish every fetch error on that unbuffered channel and block until it
+// is received, so it must always be drained for the view to proceed with its
+// retry (or, once retries are exhausted, report the error on ErrCh).
+func logServerErr(err error) {
+	log.Printf("[WARN] (runner) watcher reported server error: %s", err)
 }
 
 // Stop halts the execution of this runner and its subprocesses.

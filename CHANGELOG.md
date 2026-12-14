@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+BUG FIXES:
+
+  - Fix replication permanently stalling after a transient error (e.g. HTTP 500 while the source datacenter is unreachable) on the source blocking query. The runner now drains the watcher's server error channel so views can retry and resume replication, and `-once` mode no longer hangs on such errors.
+
 ## v0.4.1 (October 19, 2026)
 
 IMPROVEMENTS:
