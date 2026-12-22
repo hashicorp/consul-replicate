@@ -5,7 +5,9 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 	"reflect"
 	"syscall"
 	"testing"
@@ -582,6 +584,41 @@ func TestCLI_ParseFlags(t *testing.T) {
 
 			if !reflect.DeepEqual(tc.e, a) {
 				t.Errorf("\nexp: %#v\nact: %#v\nout: %q", tc.e, a, out.String())
+			}
+		})
+	}
+}
+
+func TestLoadConfigs_statusDir(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.hcl")
+	if err := os.WriteFile(path, []byte(`status_dir = "from/file"`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name string
+		args []string
+		exp  string
+	}{
+		{"default", nil, DefaultStatusDir},
+		{"file", []string{"-config", path}, "from/file"},
+		{"flag_overrides_file", []string{"-config", path, "-status-dir", "from/flag"}, "from/flag"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, paths, _, _, err := NewCLI(io.Discard, io.Discard).ParseFlags(tc.args)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			got, err := loadConfigs(paths, c)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if act := config.StringVal(got.StatusDir); act != tc.exp {
+				t.Errorf("exp: %q, act: %q", tc.exp, act)
 			}
 		})
 	}
