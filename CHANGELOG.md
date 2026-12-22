@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+BUG FIXES:
+
+  - Fix `status_dir` being ignored when set in a config file [[GH-85]](https://github.com/hashicorp/consul-replicate/issues/85)
+
 ## v0.4.1 (October 19, 2026)
 
 IMPROVEMENTS:

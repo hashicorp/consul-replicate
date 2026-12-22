@@ -215,12 +215,11 @@ func (c *Config) GoString() string {
 // variables may be set which control the values for the default configuration.
 func DefaultConfig() *Config {
 	return &Config{
-		Consul:    config.DefaultConsulConfig(),
-		Excludes:  DefaultExcludeConfigs(),
-		Prefixes:  DefaultPrefixConfigs(),
-		StatusDir: config.String(DefaultStatusDir),
-		Syslog:    config.DefaultSyslogConfig(),
-		Wait:      config.DefaultWaitConfig(),
+		Consul:   config.DefaultConsulConfig(),
+		Excludes: DefaultExcludeConfigs(),
+		Prefixes: DefaultPrefixConfigs(),
+		Syslog:   config.DefaultSyslogConfig(),
+		Wait:     config.DefaultWaitConfig(),
 	}
 }
 
